@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salman Payment Pro</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+    font-family:Poppins, sans-serif;
+    background:#0b0b0f;
+    color:white;
+}
+
+/* HEADER + BANNER */
+.hero{
+    height:220px;
+    background:url('https://files.catbox.moe/w0uba2.jpg') center/cover;
+    display:flex;
+    align-items:end;
+    padding:20px;
+}
+
+.hero h1{
+    background:rgba(0,0,0,0.5);
+    padding:10px 15px;
+    border-radius:10px;
+}
+
+/* MAIN */
+.main{padding:15px;}
+
+/* CARD */
+.card{
+    background:#111122;
+    padding:15px;
+    border-radius:15px;
+    margin-top:15px;
+    box-shadow:0 0 15px #9b5cff55;
+}
+
+/* PAYMENT */
+.payments{
+    display:flex;
+    gap:10px;
+    margin-top:10px;
+}
+
+.pay{
+    flex:1;
+    padding:15px;
+    border-radius:12px;
+    text-align:center;
+    font-weight:bold;
+}
+
+.dana{background:#007bff;}
+.gopay{background:#00c853;}
+.qris{background:#ff9800;}
+
+/* INPUT */
+input{
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+    border:none;
+    border-radius:10px;
+}
+
+/* BUTTON */
+button{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    margin-top:10px;
+    background:linear-gradient(45deg,#9b5cff,#6a00ff);
+    color:white;
+}
+
+/* IMG */
+img{
+    width:100%;
+    max-height:200px;
+    object-fit:cover;
+    border-radius:10px;
+}
+
+/* NOTIF */
+.notif{
+    position:fixed;
+    top:20px;
+    right:20px;
+    background:#9b5cff;
+    padding:10px 20px;
+    border-radius:10px;
+    display:none;
+}
+
+/* ===================== */
+/* WHATSAPP FLOAT BUTTON */
+/* ===================== */
+.wa-float{
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    width:60px;
+    height:60px;
+    background:#25D366;
+    color:white;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:28px;
+    text-decoration:none;
+    box-shadow:0 5px 15px rgba(0,0,0,0.3);
+    z-index:999;
+    transition:0.2s;
+}
+
+.wa-float:hover{
+    transform:scale(1.1);
+    background:#1ebe5d;
+}
+</style>
+</head>
+
+<body>
+
+<!-- WHATSAPP BUTTON -->
+<a href="https://wa.me/6283821358242" target="_blank" class="wa-float">
+💬
+</a>
+
+<!-- HERO -->
+<div class="hero">
+    <h1>Qin Shi Huang</h1>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="page">
+    <h1>Huānyíng yònghù!! 👋</h1>
+
+    <div class="card">
+        <h3>Saldo</h3>
+        <h1>Rp 0</h1>
+    </div>
+
+    <button onclick="toggleMusic()">▶️ Play Music</button>
+</div>
+
+<!-- AUDIO -->
+<audio id="music" src="https://files.catbox.moe/saw7qm.mp3" loop></audio>
+
+<div class="main">
+
+<!-- PAYMENT -->
+<div class="card">
+    <h3>Pilih Metode Pembayaran</h3>
+
+    <div class="payments">
+        <div class="pay dana">DANA<br>083861426415</div>
+        <div class="pay gopay">GoPay<br>083861426415</div>
+    </div>
+
+    <h3 style="margin-top:15px;">QRIS</h3>
+    <img src="https://files.catbox.moe/id5bme.jpeg">
+
+    <p style="margin-top:10px;font-size:13px;color:#ccc;">
+        Scan QRIS di atas untuk pembayaran
+    </p>
+</div>
+
+<div class="card">
+    <h3>Contoh Bukti QRIS</h3>
+    <img src="https://files.catbox.moe/lzevc4.jpg">
+</div>
+
+<div class="card" style="background:#1a1a2e;">
+    <p style="color:#00e5ff;">
+        ⏳ TUNGGU 1-20 MENIT ADMIN AKAN MEMBALASNYA
+    </p>
+
+    <p style="color:red;margin-top:10px;">
+        ⚠️ DILARANG BUKTI PALSU / EDIT
+    </p>
+</div>
+
+<!-- UPLOAD -->
+<div class="card">
+    <h3>Upload Bukti Transfer</h3>
+
+    <input type="text" id="nama" placeholder="Nama Pengirim">
+    <input type="file" id="file">
+
+    <img id="preview" style="display:none;">
+
+    <button onclick="uploadBukti()">Kirim Bukti</button>
+</div>
+
+<!-- RIWAYAT -->
+<div class="card">
+    <h3>Riwayat Bukti</h3>
+    <div id="listBukti"></div>
+</div>
+
+</div>
+
+<!-- NOTIF -->
+<div id="notif" class="notif"></div>
+
+<script>
+let fileInput = document.getElementById("file");
+let preview = document.getElementById("preview");
+
+fileInput.onchange = () => {
+    let file = fileInput.files[0];
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = "block";
+};
+
+function uploadBukti(){
+    let file = fileInput.files[0];
+    let nama = document.getElementById("nama").value;
+
+    if(!file || !nama){
+        showNotif("❌ Isi nama & pilih file!");
+        return;
+    }
+
+    let reader = new FileReader();
+    reader.onload = function(){
+        let data = reader.result;
+
+        let bukti = JSON.parse(localStorage.getItem("bukti") || "[]");
+
+        bukti.push({
+            nama:nama,
+            img:data,
+            waktu:new Date().toLocaleString()
+        });
+
+        localStorage.setItem("bukti", JSON.stringify(bukti));
+
+        tampilkanBukti();
+        showNotif("💰 Transfer dari " + nama);
+    };
+
+    reader.readAsDataURL(file);
+}
+
+function tampilkanBukti(){
+    let list = document.getElementById("listBukti");
+    list.innerHTML="";
+
+    let bukti = JSON.parse(localStorage.getItem("bukti") || "[]");
+
+    bukti.reverse().forEach((b)=>{
+        let el = document.createElement("div");
+        el.innerHTML = `
+            <div class="card">
+                <b>${b.nama}</b><br>
+                <small>${b.waktu}</small>
+                <img src="${b.img}">
+            </div>
+        `;
+        list.appendChild(el);
+    });
+}
+
+function showNotif(text){
+    let n = document.getElementById("notif");
+    n.innerText = text;
+    n.style.display="block";
+    setTimeout(()=> n.style.display="none",3000);
+}
+
+function toggleMusic(){
+    let music=document.getElementById("music");
+    music.paused ? music.play() : music.pause();
+}
+
+tampilkanBukti();
+</script>
+
+</body>
+</html>
